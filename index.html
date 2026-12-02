@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>你的名字 · 个人主页</title>
+<meta name="description" content="个人主页：关于我、简历、作品项目、文章与生活记录。">
+<meta name="theme-color" content="#4f6ef7">
+<style>
+:root{
+  --bg:#f6f7fb; --surface:#ffffff; --text:#1a2036; --muted:#6b7280;
+  --line:#e7eaf3; --primary:#4f6ef7; --primary2:#7c5cff; --soft:#eef1ff;
+  --shadow:0 12px 34px rgba(30,40,90,.09); --shadow-sm:0 4px 16px rgba(30,40,90,.07);
+  --radius:18px;
+}
+[data-theme="dark"]{
+  --bg:#0e1120; --surface:#171b2d; --text:#eef1fb; --muted:#a3abc4;
+  --line:#2a3050; --primary:#8fa4ff; --primary2:#bb96ff; --soft:#232b4b;
+  --shadow:0 12px 34px rgba(0,0,0,.38); --shadow-sm:0 4px 16px rgba(0,0,0,.28);
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html{scroll-behavior:smooth;scroll-padding-top:78px}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei","WenQuanYi Micro Hei",sans-serif;
+  line-height:1.75;-webkit-font-smoothing:antialiased;
+}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+img,video{max-width:100%;display:block}
+:focus-visible{outline:3px solid var(--primary);outline-offset:3px;border-radius:6px}
+.wrap{width:min(1080px,calc(100% - 40px));margin:0 auto}
+section{padding:78px 0;scroll-margin-top:76px}
+.sec-head{margin-bottom:34px}
+.kicker{color:var(--primary);font-weight:700;font-size:13px;letter-spacing:.14em;text-transform:uppercase;margin:0 0 8px}
+.sec-head h2{font-size:clamp(26px,3.4vw,36px);line-height:1.3;margin:0 0 10px;letter-spacing:-.02em}
+.sec-head p{color:var(--muted);margin:0;max-width:640px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm)}
+
+/* 本地提示条：仅本地/预览可见，线上访客看不到 */
+.local-tip{position:fixed;left:0;right:0;bottom:0;z-index:95;background:#1a2036;color:#fff;padding:12px 18px;font-size:14px;display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;box-shadow:0 -6px 24px rgba(0,0,0,.2)}
+.local-tip span{opacity:.92}
+.local-tip button{border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:4px 14px;font-size:13px;white-space:nowrap}
+.local-tip button:hover{background:rgba(255,255,255,.14)}
+
+/* 导航 */
+.nav{position:sticky;top:0;z-index:60;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav-in{display:flex;align-items:center;justify-content:space-between;height:66px;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.01em}
+.brand .dot{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,var(--primary),var(--primary2));color:#fff;display:grid;place-items:center;font-size:13px;font-weight:800}
+.nav-links{display:flex;gap:4px;align-items:center}
+.nav-links a{padding:7px 13px;border-radius:999px;font-size:14px;color:var(--muted);font-weight:600;transition:.2s}
+.nav-links a:hover,.nav-links a.active{color:var(--primary);background:var(--soft)}
+.nav-actions{display:flex;gap:8px;align-items:center}
+.icon-btn{width:36px;height:36px;border-radius:12px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;font-size:16px;transition:.2s}
+.icon-btn:hover{transform:translateY(-2px);box-shadow:var(--shadow-sm)}
+#menuBtn{display:none}
+
+/* Hero */
+.hero{padding-top:64px;padding-bottom:60px}
+.hero-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:48px;align-items:center}
+.hero h1{font-size:clamp(32px,5.2vw,54px);line-height:1.25;margin:14px 0 16px;letter-spacing:-.035em;font-weight:800}
+.hero h1 .grad{background:linear-gradient(120deg,var(--primary),var(--primary2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .lead{font-size:17px;color:var(--muted);max-width:560px;margin:0 0 22px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}
+.chip{font-size:13px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 13px;color:var(--muted)}
+.chip b{color:var(--text);font-weight:600}
+.btn-row{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:12px;font-weight:700;font-size:14px;transition:.2s;border:1px solid transparent}
+.btn-primary{background:linear-gradient(120deg,var(--primary),var(--primary2));color:#fff;box-shadow:0 8px 20px rgba(79,110,247,.25)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(79,110,247,.35)}
+.btn-ghost{background:var(--surface);border-color:var(--line);color:var(--text)}
+.btn-ghost:hover{transform:translateY(-2px);box-shadow:var(--shadow-sm)}
+.avatar-wrap{display:grid;place-items:center;position:relative}
+.avatar{width:min(270px,70vw);aspect-ratio:1;border-radius:50%;background:linear-gradient(140deg,var(--primary),var(--primary2));display:grid;place-items:center;position:relative;box-shadow:var(--shadow)}
+.avatar span{font-size:clamp(52px,9vw,88px);font-weight:800;color:#fff;letter-spacing:-.06em}
+.avatar::before{content:"";position:absolute;inset:-14px;border:2px dashed var(--line);border-radius:50%}
+.avatar::after{content:"";position:absolute;width:26px;height:26px;border-radius:50%;background:#ffcf6b;right:6%;top:12%;box-shadow:0 0 0 8px var(--bg)}
+.float-card{position:absolute;bottom:6%;left:-4%;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:var(--shadow);font-size:13px;font-weight:600}
+.float-card small{display:block;color:var(--muted);font-weight:400}
+
+/* 关于 */
+.about-grid{display:grid;grid-template-columns:1.35fr .65fr;gap:28px}
+.about-text{padding:30px}
+.about-text p{margin:0 0 16px;color:var(--muted);font-size:15.5px}
+.about-text p strong{color:var(--text)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.stat{padding:22px;text-align:center}
+.stat b{display:block;font-size:28px;line-height:1.2;background:linear-gradient(120deg,var(--primary),var(--primary2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat span{font-size:13px;color:var(--muted)}
+.skills{display:flex;flex-wrap:wrap;gap:9px;margin-top:22px}
+.skill{padding:7px 15px;border-radius:999px;background:var(--soft);color:var(--primary);font-size:13.5px;font-weight:600;border:1px solid transparent;transition:.2s}
+.skill:hover{transform:translateY(-2px);border-color:var(--primary)}
+.skill-hint{font-size:12.5px;color:var(--muted);margin:10px 0 0}
+
+/* 时间线 */
+.timeline{position:relative;padding-left:30px}
+.timeline::before{content:"";position:absolute;left:7px;top:8px;bottom:8px;width:2px;background:var(--line)}
+.tl-item{position:relative;margin-bottom:16px}
+.tl-item::before{content:"";position:absolute;left:-28px;top:22px;width:12px;height:12px;border-radius:50%;background:var(--primary);box-shadow:0 0 0 5px var(--soft)}
+.tl-item details{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 22px;box-shadow:var(--shadow-sm)}
+.tl-item summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.tl-item summary::-webkit-details-marker{display:none}
+.tl-item .period{font-size:13px;color:var(--primary);font-weight:700;white-space:nowrap}
+.tl-item h3{margin:4px 0 2px;font-size:17px}
+.tl-item .org{font-size:14px;color:var(--muted)}
+.tl-item .arrow{color:var(--muted);font-size:18px;transition:.2s}
+.tl-item details[open] .arrow{transform:rotate(45deg)}
+.tl-body{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line);color:var(--muted);font-size:14.5px}
+.tl-body ul{margin:0 0 10px;padding-left:20px}
+.tagline{display:flex;flex-wrap:wrap;gap:7px}
+
+/* 项目 */
+.filter-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px;align-items:center}
+.filter{padding:7px 15px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:13.5px;font-weight:600;color:var(--muted);transition:.2s}
+.filter:hover{color:var(--primary)}
+.filter.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.filter-note{font-size:13px;color:var(--muted);margin-left:auto}
+.proj-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.proj{overflow:hidden;cursor:pointer;transition:.25s;display:flex;flex-direction:column}
+.proj:hover{transform:translateY(-5px);box-shadow:var(--shadow)}
+.proj-cover{aspect-ratio:16/9;display:flex;align-items:flex-end;padding:16px;color:#fff;position:relative}
+.proj-cover em{position:absolute;right:14px;top:6px;font-size:64px;font-style:normal;font-weight:800;opacity:.22}
+.proj-cover .cat{font-size:12px;font-weight:700;background:rgba(255,255,255,.22);backdrop-filter:blur(6px);padding:4px 11px;border-radius:999px}
+.proj-main{padding:18px;flex:1;display:flex;flex-direction:column}
+.proj-main h3{margin:0 0 8px;font-size:17px}
+.proj-main p{margin:0 0 14px;color:var(--muted);font-size:14px;flex:1}
+.proj-foot{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+.proj-foot b{color:var(--primary);font-weight:700}
+
+/* 文章 */
+.article-list{display:grid;gap:14px}
+.article{padding:20px 24px}
+.article summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap}
+.article summary::-webkit-details-marker{display:none}
+.article h3{margin:0;font-size:16.5px}
+.article .a-meta{font-size:13px;color:var(--muted)}
+.article .a-body{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;color:var(--muted);font-size:14.5px}
+.article .a-body p{margin:0 0 10px}
+.article .a-body p:last-child{margin:0}
+
+/* 生活 */
+.photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:34px}
+.photo{position:relative;aspect-ratio:4/3;border-radius:16px;overflow:hidden;cursor:zoom-in;border:1px solid var(--line);background:linear-gradient(135deg,var(--primary),var(--primary2))}
+.photo:nth-child(2n){background:linear-gradient(135deg,#f6a06b,#ef6f9b)}
+.photo:nth-child(3n){background:linear-gradient(135deg,#3ec6b0,#4f8ef7)}
+.photo img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s,transform .35s}
+.photo:hover img{transform:scale(1.05)}
+.photo.has-img img{opacity:1}
+.photo .ph{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#fff;font-size:13px;padding:16px;gap:4px}
+.photo .ph b{font-size:26px;font-weight:800;opacity:.85}
+.photo.has-img .ph{display:none}
+.photo .cap{position:absolute;left:0;right:0;bottom:0;padding:22px 14px 12px;color:#fff;font-size:13px;background:linear-gradient(transparent,rgba(0,0,0,.5))}
+.video-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.vid{overflow:hidden}
+.vid-box{aspect-ratio:16/9;background:#10142a;position:relative}
+.vid-box video{width:100%;height:100%;object-fit:cover;background:#10142a}
+.vid-empty{position:absolute;inset:0;display:none;place-content:center;text-align:center;color:#cdd5f5;gap:8px;padding:20px;font-size:13.5px}
+.vid-box.is-empty video{display:none}
+.vid-box.is-empty .vid-empty{display:grid}
+.vid-empty .play{width:54px;height:54px;border-radius:50%;border:2px solid rgba(255,255,255,.6);display:grid;place-items:center;font-size:20px;margin:0 auto}
+.vid-info{padding:16px 18px}
+.vid-info h3{margin:0 0 4px;font-size:16px}
+.vid-info p{margin:0;color:var(--muted);font-size:13.5px}
+.life-note{font-size:13px;color:var(--muted);margin-top:18px}
+
+/* 联系 */
+.contact-card{padding:38px;text-align:center;background:linear-gradient(140deg,var(--surface),var(--soft))}
+.contact-card h2{font-size:clamp(24px,3.2vw,32px);margin:0 0 10px}
+.contact-card p{color:var(--muted);margin:0 0 24px}
+.contact-btns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.copy-btn{display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:11px 18px;font-size:14px;font-weight:600;transition:.2s}
+.copy-btn:hover{transform:translateY(-2px);box-shadow:var(--shadow-sm)}
+.contact-line{margin-top:22px;font-size:13.5px;color:var(--muted)}
+
+footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);font-size:13.5px}
+.foot-in{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+
+/* 弹窗 / 灯箱 / 提示 */
+.modal{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal-backdrop{position:absolute;inset:0;background:rgba(10,14,30,.66);backdrop-filter:blur(4px)}
+.modal-card{position:relative;background:var(--surface);border-radius:20px;box-shadow:0 24px 70px rgba(0,0,0,.35);width:min(660px,100%);max-height:86vh;overflow:auto;padding:32px}
+.modal-x{position:absolute;right:16px;top:14px;width:34px;height:34px;border-radius:50%;background:var(--bg);font-size:22px;line-height:1;display:grid;place-items:center}
+.modal-x:hover{background:var(--soft)}
+.modal-cover{height:130px;border-radius:14px;margin:-6px 0 20px;display:flex;align-items:flex-end;padding:16px;color:#fff;font-weight:700}
+.modal h3{margin:0 0 6px;font-size:24px}
+.modal .m-sub{color:var(--muted);font-size:14px;margin:0 0 20px}
+.modal h4{margin:20px 0 8px;font-size:14px;color:var(--primary);letter-spacing:.04em}
+.modal p,.modal li{font-size:14.5px;color:var(--muted)}
+.modal ul{padding-left:20px;margin:0}
+.modal .m-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.modal .m-tags span{background:var(--soft);color:var(--primary);font-size:12.5px;padding:5px 12px;border-radius:999px;font-weight:600}
+.photo-modal-card{width:min(920px,100%);padding:16px;background:var(--surface)}
+.photo-stage{aspect-ratio:16/10;border-radius:14px;overflow:hidden;background:linear-gradient(135deg,var(--primary),var(--primary2));display:grid;place-items:center;color:#fff;text-align:center}
+.photo-stage img{width:100%;height:100%;object-fit:contain;background:#0e1120}
+.photo-stage .stage-empty{font-size:15px;padding:20px;line-height:2}
+.lightbox-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 6px 4px;font-size:14px}
+.lightbox-bar .lb-btns{display:flex;gap:8px}
+.lightbox-bar button{border:1px solid var(--line);border-radius:10px;padding:6px 14px;font-size:13px}
+.lightbox-bar button:hover{background:var(--soft)}
+.toast{position:fixed;left:50%;bottom:34px;transform:translate(-50%,20px);z-index:110;background:#1a2036;color:#fff;padding:11px 20px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+#toTop{position:fixed;right:20px;bottom:24px;z-index:55;width:44px;height:44px;border-radius:14px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);font-size:18px;opacity:0;pointer-events:none;transition:.25s}
+#toTop.show{opacity:1;pointer-events:auto}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in{opacity:1;transform:none}
+
+@media (max-width:860px){
+  .hero-grid,.about-grid{grid-template-columns:1fr;gap:32px}
+  .avatar-wrap{order:-1}
+  .proj-grid{grid-template-columns:repeat(2,1fr)}
+  .nav-links{display:none;position:absolute;top:66px;left:0;right:0;background:var(--surface);border-bottom:1px solid var(--line);flex-direction:column;align-items:stretch;padding:12px 20px;gap:2px;box-shadow:var(--shadow)}
+  .nav-links.open{display:flex}
+  .nav-links a{padding:11px 14px}
+  #menuBtn{display:grid}
+  .filter-note{margin-left:0;width:100%}
+}
+@media (max-width:560px){
+  section{padding:56px 0}
+  .wrap{width:min(1080px,calc(100% - 28px))}
+  .proj-grid,.photo-grid,.video-grid,.stats{grid-template-columns:1fr 1fr}
+  .stats{grid-template-columns:1fr 1fr}
+  .modal-card{padding:24px 20px}
+  .contact-card{padding:28px 20px}
+  .photo-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition:none !important;animation:none !important}
+  .reveal{opacity:1;transform:none}
+}
+@media print{
+  .nav,.local-tip,.btn-row,.filter-bar,.skills,.photo-grid,.video-grid,.life-note,#toTop,footer,.modal,.toast,#life{display:none !important}
+  body{background:#fff;color:#000}
+  section{padding:18px 0;break-inside:avoid}
+  .card,.proj,.article,.tl-item details{box-shadow:none;border:1px solid #ddd;break-inside:avoid}
+  .proj-grid{grid-template-columns:1fr 1fr}
+  .reveal{opacity:1 !important;transform:none !important}
+  a{text-decoration:none}
+}
+</style>
+</head>
+<body>
+
+<div class="local-tip" id="localTip" hidden>
+  <span>👋 这是示例内容。打开《修改与发布指南.md》，按第一步改掉页面底部 <b>SITE</b> 里的文字，再上传发布即可。这条提示只在你自己电脑上看得到，线上访客看不到。</span>
+  <button id="tipClose">我知道了</button>
+</div>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top"><span class="dot" id="brandDot">YN</span><span id="brandName">你的名字</span></a>
+    <nav class="nav-links" id="navLinks" aria-label="主导航">
+      <a href="#about">关于我</a>
+      <a href="#resume">简历</a>
+      <a href="#projects">作品</a>
+      <a href="#writing">文章</a>
+      <a href="#life">生活</a>
+      <a href="#contact">联系</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="icon-btn" id="themeBtn" aria-label="切换深浅色" title="切换深浅色">🌙</button>
+      <button class="icon-btn" id="menuBtn" aria-label="展开菜单" title="菜单">☰</button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero" id="home">
+    <div class="wrap hero-grid">
+      <div class="reveal">
+        <div class="kicker" id="heroKicker">HELLO, I'M</div>
+        <h1>你好，我是<br><span class="grad" id="heroName">你的名字</span></h1>
+        <p class="lead" id="heroLead"></p>
+        <div class="meta" id="heroMeta"></div>
+        <div class="btn-row">
+          <a class="btn btn-primary" href="#resume">📄 看我的简历</a>
+          <a class="btn btn-ghost" href="#projects">✨ 看作品</a>
+          <button class="btn btn-ghost" id="printBtn">⬇️ 保存为 PDF</button>
+          <a class="btn btn-ghost" href="#contact">✉️ 联系我</a>
+        </div>
+      </div>
+      <div class="avatar-wrap reveal">
+        <div class="avatar"><span id="avatarText">YN</span></div>
+        <div class="float-card" id="floatCard"><small>当前状态</small><span id="floatText">开放机会中</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="wrap">
+      <div class="sec-head reveal"><p class="kicker">ABOUT</p><h2>关于我</h2><p id="aboutSub"></p></div>
+      <div class="about-grid">
+        <div class="card about-text reveal" id="aboutText"></div>
+        <div class="reveal"><div class="stats" id="stats"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="resume">
+    <div class="wrap">
+      <div class="sec-head reveal"><p class="kicker">RESUME</p><h2>经历与能力</h2><p>点开每一段可以看具体做了什么。内容改成你自己的教育、实习与工作经历即可。</p></div>
+      <div class="timeline" id="timeline"></div>
+    </div>
+  </section>
+
+  <section id="projects">
+    <div class="wrap">
+      <div class="sec-head reveal"><p class="kicker">WORK</p><h2>作品 / 项目</h2><p>点击卡片看项目详情，也可以按标签筛选。项目是最能说明能力的部分，建议放 3–6 个。</p></div>
+      <div class="filter-bar reveal" id="filterBar"></div>
+      <div class="proj-grid" id="projGrid"></div>
+      <p class="filter-note" id="filterNote"></p>
+    </div>
+  </section>
+
+  <section id="writing">
+    <div class="wrap">
+      <div class="sec-head reveal"><p class="kicker">WRITING</p><h2>文章与思考</h2><p>点标题展开阅读。写过的技术总结、读书笔记、行业观察都可以放这里。</p></div>
+      <div class="article-list" id="articleList"></div>
+    </div>
+  </section>
+
+  <section id="life">
+    <div class="wrap">
+      <div class="sec-head reveal"><p class="kicker">LIFE</p><h2>照片与生活</h2><p>点击照片可以放大。把图片和视频放进对应文件夹，占位图就会自动换成你的内容。</p></div>
+      <div class="photo-grid" id="photoGrid"></div>
+      <div class="video-grid" id="videoGrid"></div>
+      <p class="life-note" id="lifeNote"></p>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="wrap">
+      <div class="card contact-card reveal">
+        <h2 id="contactTitle">聊聊？</h2>
+        <p id="contactDesc"></p>
+        <div class="contact-btns" id="contactBtns"></div>
+        <div class="contact-line" id="contactLine"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot-in">
+    <span id="footLeft"></span>
+    <span id="footRight"></span>
+  </div>
+</footer>
+
+<button id="toTop" aria-label="回到顶部" title="回到顶部">↑</button>
+
+<div class="modal" id="projModal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="projModalTitle">
+    <button class="modal-x" data-close aria-label="关闭">×</button>
+    <div id="projBody"></div>
+  </div>
+</div>
+
+<div class="modal" id="photoModal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card photo-modal-card" role="dialog" aria-modal="true" aria-label="照片预览">
+    <button class="modal-x" data-close aria-label="关闭">×</button>
+    <div class="photo-stage" id="photoStage"></div>
+    <div class="lightbox-bar">
+      <span id="photoCaption"></span>
+      <span class="lb-btns"><button id="photoPrev">← 上一张</button><button id="photoNext">下一张 →</button></span>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<noscript><div style="padding:20px;text-align:center">这个页面需要开启 JavaScript 才能显示内容与交互，现代浏览器默认都是开启的。</div></noscript>
+
+<script>
+/* ============================================================
+   只改下面 SITE 里的中文内容，就能把整页换成你自己的。
+   小贴士：文字里请用中文引号「」或’’，不要用英文单引号 '，
+   照片放 photos/1.jpg…，视频放 videos/1.mp4…（文件名见下方）。
+   ============================================================ */
+const SITE = {
+  name: '你的名字',
+  initials: 'YN',
+  role: '前端开发 / 产品设计师',
+  tagline: '把复杂的问题，做成简单好用的东西。',
+  location: '北京',
+  availability: '正在寻找 2027 届校招 / 实习机会',
+  statusShort: '开放机会中',
+  email: 'hello@example.com',
+  wechat: 'your_wechat_id',
+  github: 'https://github.com/',
+  linkedin: 'https://www.linkedin.com/',
+  aboutSub: '两句话讲清楚你是谁、擅长什么、正在找什么。',
+  intro: [
+    '我是你的名字，目前在北京，专注前端开发与产品体验设计。喜欢把模糊的需求拆成清晰的结构，再一点点把它做出来。',
+    '过去几年里，我在课程、实习和个人项目中做过从 0 到 1 的页面、数据看板和小工具，也习惯用写作把踩过的坑沉淀下来。',
+    '现在我在寻找一个能长期投入的团队，希望用「把事做扎实」的方式，和有意思的人一起做有意思的产品。'
+  ],
+  stats: [
+    { num: '3', label: '年相关经验' },
+    { num: '12', label: '个完整项目' },
+    { num: '20+', label: '篇技术笔记' },
+    { num: '∞', label: '还在学的东西' }
+  ],
+  skills: ['HTML / CSS', 'JavaScript', 'React', 'Figma', '数据分析', '写作'],
+  timeline: [
+    { period: '2024.09 – 至今', title: '计算机科学 · 硕士', org: 'XX 大学', tags: ['机器学习', '可视化'],
+      detail: ['主修方向为人机交互与数据可视化；担任课程助教，带 30 人小组完成期末项目。', '毕业设计：面向普通用户的个人数据看板，获评优秀课程设计。'] },
+    { period: '2025.06 – 2025.09', title: '前端开发实习生', org: 'XX 科技 · 产品团队', tags: ['React', '组件库'],
+      detail: ['参与后台管理系统重构，独立负责 8 个通用组件，减少约 40% 重复代码。', '与设计同学共建一套表单规范，把需求往返次数从 3 轮降到 1 轮。'] },
+    { period: '2023.03 – 2024.06', title: '校园产品社团 · 负责人', org: 'XX 大学', tags: ['产品', '协作'],
+      detail: ['组织 6 人小组做了一款校园活动小程序，上线后服务 2000+ 名同学。', '负责需求访谈、排期和验收，第一次把「用户说的」和「用户要的」分开看。'] },
+    { period: '2020.09 – 2024.06', title: '软件工程 · 本科', org: 'XX 大学', tags: ['基础', '工程'],
+      detail: ['系统学习数据结构、操作系统与 Web 开发基础；连续三年获校级奖学金。'] }
+  ],
+  projects: [
+    { title: '个人数据看板', cat: '前端', tags: ['React', '数据分析'], year: '2025', color: 'a',
+      summary: '把分散在几个 App 里的记录汇到一张可交互的看板上。',
+      role: '独立设计 + 开发', stack: ['React', 'ECharts', 'Vite'],
+      background: '想看清自己时间花在哪，但数据分散在不同工具里，每次都要手动拼。',
+      did: ['设计统一的数据格式，写了一个轻量导入脚本，把三类导出文件归一。', '做了按周 / 月切换、维度筛选和下钻的交互，手机上也能单手操作。', '用本地存储兜底，断网时数据不丢。'],
+      result: '作为毕业设计获评优秀，后来成了我每天都会打开的工具。' },
+    { title: '活动报名小程序', cat: '产品', tags: ['产品', '协作'], year: '2024', color: 'b',
+      summary: '为校园社团做的报名与签到工具，服务 2000+ 名同学。',
+      role: '产品负责人', stack: ['小程序', 'Figma', '表格协作'],
+      background: '社团原来用群接龙报名，重复填、漏统计、临时改时间全靠喊。',
+      did: ['访谈 12 位组织者，把流程收敛成「发布—报名—签到—回顾」四步。', '画了完整原型，和开发同学一起砍掉两个没人用的功能。', '上线后跟了三场活动，按反馈调整了提醒时机。'],
+      result: '三场活动零漏统计，组织者平均省下约 1 小时 / 场。' },
+    { title: '组件库整理', cat: '前端', tags: ['React', 'Figma'], year: '2025', color: 'c',
+      summary: '实习期间沉淀的 8 个通用组件与一份表单规范。',
+      role: '前端开发', stack: ['React', 'TypeScript', 'Storybook'],
+      background: '后台系统里同一个日期选择器被写了四遍，改一处要改四个地方。',
+      did: ['梳理现有页面，抽出重复度最高的 8 个组件。', '和设计侧对齐状态与边界，补了空态、报错、加载三种情况。', '写了使用文档和示例页，方便其他同学直接抄。'],
+      result: '重复代码减少约 40%，新页面搭表单的时间从半天缩到一小时。' },
+    { title: '读书笔记站点', cat: '写作', tags: ['写作', 'HTML / CSS'], year: '2023', color: 'a',
+      summary: '一个只放长文、没有推荐流的静态阅读站点。',
+      role: '独立设计 + 写作', stack: ['HTML', 'CSS', 'Markdown'],
+      background: '想给读过的书留点比划线更长的东西。',
+      did: ['定了一套极简排版，正文优先，去掉所有干扰元素。', '写了 20 余篇笔记，按主题而不是时间归档。'],
+      result: '没有推广，但陆续有陌生读者写信讨论，是我坚持写得最久的一个项目。' },
+    { title: '可视化课程作业', cat: '数据', tags: ['数据分析'], year: '2024', color: 'b',
+      summary: '用公开数据讲一个关于城市通勤的小故事。',
+      role: '数据分析 + 呈现', stack: ['Python', 'Pandas', 'D3'],
+      background: '课程要求用可视化回答一个真实问题，而不是画一张好看的图。',
+      did: ['清洗了 12 万条公开通勤记录，处理缺失与异常值。', '试了四种图表，最后选了最不炫但最不容易误读的一种。'],
+      result: '作业被选为课堂范例，也让我记住了「克制比花哨难」。' },
+    { title: '生活影像记录', cat: '生活', tags: ['Figma'], year: '持续更新', color: 'c',
+      summary: '把照片和短片整理成按月可翻的一本小册子。',
+      role: '拍摄 + 编排', stack: ['Figma', 'Lightroom'],
+      background: '拍了很多，但都躺在相册里，没有一个能好好翻的入口。',
+      did: ['定了每月一页的固定版式，选图不超过 9 张。', '给每段影像配一句话，不写长文案。'],
+      result: '成了每年年底最愿意重看的东西。' }
+  ],
+  articles: [
+    { title: '我如何把一次需求访谈做成可复用的清单', date: '2025-11-18', cat: '方法',
+      excerpt: '访谈最容易的不是问，是忍住不替对方回答。',
+      body: ['第一次做访谈时，我准备了二十个问题，全程盯着清单，结果漏掉了对方随口提的一句「其实我最怕填错」。后来才明白，清单是用来兜底的，不是用来念的。',
+             '现在我的清单只有三栏：他要做的事、他卡住的地方、他已经在用的土办法。问完这三点，剩下的时间留给他自由讲。',
+             '把「用户说的」和「用户真的遇到的」分开记，回来看会发现，最值钱的信息常常不在答案里，而在他犹豫的那半秒。'] },
+    { title: '一个组件被写四遍之后，我做了什么', date: '2025-09-02', cat: '前端',
+      excerpt: '重构不是把代码搬个家，是把决策收拢到一处。',
+      body: ['发现同一个日期选择器有四个版本时，第一反应是「合并一下」。真正动手才发现，四个版本背后是四个人对「默认选哪天」的不同理解。',
+             '所以我先和设计同学把状态、边界、报错三种情况写成一页纸，再开始抽组件。代码反而是最后一步。',
+             '结论：组件库最难的不是封装，是让所有人同意同一个默认值。'] },
+    { title: '为什么我给个人网站去掉了推荐流', date: '2024-07-21', cat: '随笔',
+      excerpt: '一个没有「下一篇」按钮的页面，反而让人读得久一点。',
+      body: ['做读书笔记站时，我照着常见博客加了相关推荐。上线两周发现，读者停留变长了，但读完率掉了。',
+             '后来把推荐全删了，每篇文章底部只留一个「回到目录」。读完率慢慢回来，也有读者开始写信而不是只点下一条。',
+             '不是推荐流不好，是它和「想好好读完一篇」这个目标不一致。'] },
+    { title: '给非技术同学讲清楚「静态网页」', date: '2024-03-10', cat: '科普',
+      excerpt: '它不神秘，就是一份谁都能打开、不会自己变的文件。',
+      body: ['我常用一个类比：静态网页像一张打印好的海报，印出来是什么样，谁来看都是什么样；会变的是海报上的二维码指向哪里，不是海报本身。',
+             '好处是便宜、快、几乎不会坏，放十年也能打开。代价是它不会自己更新，改一个字要重新上传一次。',
+             '对个人主页来说，这笔交易很划算。'] }
+  ],
+  photos: [
+    { src: 'photos/1.jpg', caption: '某个傍晚的天' },
+    { src: 'photos/2.jpg', caption: '周末的桌面' },
+    { src: 'photos/3.jpg', caption: '第一次线下分享' },
+    { src: 'photos/4.jpg', caption: '路过的街角' },
+    { src: 'photos/5.jpg', caption: '和朋友的饭' },
+    { src: 'photos/6.jpg', caption: '桌上的小植物' }
+  ],
+  videos: [
+    { src: 'videos/1.mp4', title: '一段日常短片', caption: '把视频命名为 videos/1.mp4 放进来，就能直接播放' },
+    { src: 'videos/2.mp4', title: '项目演示录屏', caption: '把视频命名为 videos/2.mp4 放进来，就能直接播放' }
+  ],
+  contactTitle: '聊聊？',
+  contactDesc: '不管是工作机会、项目合作，还是单纯想交流，都欢迎找我。点下面的按钮可以直接复制联系方式。',
+  footLeft: '© 2026 你的名字 · 用一点点 HTML 做成',
+  footRight: '欢迎把它改成你自己的样子 ✦'
+};
+
+/* ====================== 以下内容一般不用改 ====================== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const gradients = {
+  a: 'linear-gradient(135deg,#4f6ef7,#7c5cff)',
+  b: 'linear-gradient(135deg,#f6a06b,#ef6f9b)',
+  c: 'linear-gradient(135deg,#3ec6b0,#4f8ef7)'
+};
+const toast = (msg) => {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2200);
+};
+
+/* --- 填充页面 --- */
+function render() {
+  document.title = SITE.name + ' · 个人主页';
+  $('#brandDot').textContent = SITE.initials;
+  $('#brandName').textContent = SITE.name;
+  $('#avatarText').textContent = SITE.initials;
+  $('#heroName').textContent = SITE.name;
+  $('#heroKicker').textContent = 'HELLO, I’M · ' + SITE.role;
+  $('#heroLead').textContent = SITE.tagline;
+  $('#floatText').textContent = SITE.statusShort;
+  $('#aboutSub').textContent = SITE.aboutSub;
+  $('#heroMeta').innerHTML = [
+    '📍 ' + esc(SITE.location),
+    '🎯 ' + esc(SITE.role),
+    '✅ ' + esc(SITE.availability)
+  ].map(x => '<span class="chip">' + x + '</span>').join('');
+
+  $('#aboutText').innerHTML =
+    SITE.intro.map((p, i) => '<p>' + (i === 0 ? '<strong>' + esc(p) + '</strong>' : esc(p)) + '</p>').join('') +
+    '<div class="skills">' + SITE.skills.map(s => '<button class="skill" data-skill="' + esc(s) + '">' + esc(s) + ' ↗</button>').join('') + '</div>' +
+    '<p class="skill-hint">点任意技能标签，可以直接筛选下面用到它的项目。</p>';
+
+  $('#stats').innerHTML = SITE.stats.map(s =>
+    '<div class="card stat"><b>' + esc(s.num) + '</b><span>' + esc(s.label) + '</span></div>').join('');
+
+  $('#timeline').innerHTML = SITE.timeline.map(t =>
+    '<div class="tl-item reveal"><details><summary>' +
+      '<div><span class="period">' + esc(t.period) + '</span><h3>' + esc(t.title) + '</h3><div class="org">' + esc(t.org) + '</div></div>' +
+      '<span class="arrow">＋</span></summary>' +
+      '<div class="tl-body"><ul>' + t.detail.map(d => '<li>' + esc(d) + '</li>').join('') + '</ul>' +
+      '<div class="tagline">' + t.tags.map(x => '<span class="chip">' + esc(x) + '</span>').join('') + '</div>' +
+      '</div></details></div>').join('');
+
+  const cats = ['全部', ...new Set(SITE.projects.map(p => p.cat))];
+  $('#filterBar').innerHTML = cats.map((c, i) =>
+    '<button class="filter' + (i === 0 ? ' on' : '') + '" data-cat="' + esc(c) + '">' + esc(c) + '</button>').join('');
+  renderProjects('全部');
+
+  $('#articleList').innerHTML = SITE.articles.map(a =>
+    '<details class="card article reveal"><summary><h3>' + esc(a.title) + '</h3>' +
+    '<span class="a-meta">' + esc(a.date) + ' · ' + esc(a.cat) + ' · ' + esc(a.excerpt) + '</span></summary>' +
+    '<div class="a-body">' + a.body.map(p => '<p>' + esc(p) + '</p>').join('') + '</div></details>').join('');
+
+  $('#photoGrid').innerHTML = SITE.photos.map((p, i) =>
+    '<figure class="photo" data-index="' + i + '" style="margin:0">' +
+      '<img src="' + esc(p.src) + '" alt="' + esc(p.caption) + '" loading="lazy">' +
+      '<div class="ph"><b>0' + (i + 1) + '</b><span>放一张照片<br>' + esc(p.src) + '</span></div>' +
+      '<figcaption class="cap">' + esc(p.caption) + '</figcaption></figure>').join('');
+  $$('.photo img').forEach(img => {
+    const ok = () => img.closest('.photo').classList.add('has-img');
+    if (img.complete && img.naturalWidth > 0) ok();
+    img.addEventListener('load', ok);
+  });
+
+  $('#videoGrid').innerHTML = SITE.videos.map(v =>
+    '<div class="card vid reveal"><div class="vid-box">' +
+      '<video controls preload="metadata" playsinline src="' + esc(v.src) + '"></video>' +
+      '<div class="vid-empty"><span class="play">▶</span><b>' + esc(v.title) + '</b><span>' + esc(v.caption) + '</span></div>' +
+    '</div><div class="vid-info"><h3>' + esc(v.title) + '</h3><p>' + esc(v.caption) + '</p></div></div>').join('');
+  $$('.vid-box video').forEach(v => {
+    const fail = () => v.parentElement.classList.add('is-empty');
+    v.addEventListener('error', fail);
+    if (!v.getAttribute('src')) fail();
+    setTimeout(() => { if (v.networkState === 3) fail(); }, 2500);
+  });
+
+  $('#lifeNote').textContent = '照片放在 photos 文件夹、视频放在 videos 文件夹，和 index.html 一起上传即可；文件名要和上面 src 里写的一致。';
+
+  $('#contactTitle').textContent = SITE.contactTitle;
+  $('#contactDesc').textContent = SITE.contactDesc;
+  $('#contactBtns').innerHTML =
+    '<button class="copy-btn" data-copy="' + esc(SITE.email) + '" data-label="邮箱">✉️ ' + esc(SITE.email) + ' · 点击复制</button>' +
+    '<button class="copy-btn" data-copy="' + esc(SITE.wechat) + '" data-label="微信号">💬 微信 · 点击复制</button>' +
+    '<a class="copy-btn" href="' + esc(SITE.github) + '" target="_blank" rel="noopener">🐙 GitHub ↗</a>' +
+    '<a class="copy-btn" href="' + esc(SITE.linkedin) + '" target="_blank" rel="noopener">💼 LinkedIn ↗</a>';
+  $('#contactLine').textContent = '也可以直接发邮件到 ' + SITE.email + '，我一般一两天内会回。';
+  $('#footLeft').textContent = SITE.footLeft;
+  $('#footRight').textContent = SITE.footRight;
+}
+
+function renderProjects(cat, skill) {
+  const list = SITE.projects.filter(p =>
+    (cat === '全部' || p.cat === cat) && (!skill || p.tags.includes(skill)));
+  $('#projGrid').innerHTML = list.length ? list.map(p => {
+    const i = SITE.projects.indexOf(p);
+    return '<article class="card proj reveal" data-project="' + i + '" tabindex="0" role="button" aria-label="查看项目：' + esc(p.title) + '">' +
+      '<div class="proj-cover" style="background:' + gradients[p.color] + '"><em>0' + (i + 1) + '</em><span class="cat">' + esc(p.cat) + '</span></div>' +
+      '<div class="proj-main"><h3>' + esc(p.title) + '</h3><p>' + esc(p.summary) + '</p>' +
+      '<div class="proj-foot"><span>' + esc(p.year) + ' · ' + esc(p.role) + '</span><b>查看详情 →</b></div></div></article>';
+  }).join('') : '<p style="color:var(--muted)">这个筛选条件下暂时没有项目，点「全部」看看别的。</p>';
+  $('#filterNote').textContent = skill
+    ? '当前按技能「' + skill + '」筛选 · 共 ' + list.length + ' 个项目　' : '共 ' + list.length + ' 个项目 · 点击卡片看详情';
+  $$('.filter').forEach(b => b.classList.toggle('on', !skill && b.dataset.cat === cat));
+  if (skill) $$('.filter').forEach(b => b.classList.remove('on'));
+  initReveal();
+}
+
+/* --- 交互 --- */
+function initReveal() {
+  const items = $$('.reveal:not(.in)');
+  if (!('IntersectionObserver' in window)) { items.forEach(e => e.classList.add('in')); return; }
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: .05, rootMargin: '0px 0px 120px 0px' });
+  items.forEach(e => io.observe(e));
+}
+
+async function copyText(text, label) {
+  try {
+    if (navigator.clipboard && location.protocol !== 'file:') {
+      await navigator.clipboard.writeText(text);
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      document.execCommand('copy'); ta.remove();
+    }
+    toast('已复制' + label + '：' + text);
+  } catch (e) { toast('复制失败，请手动选中：' + text); }
+}
+
+function openModal(id) {
+  $(id).hidden = false;
+  document.body.style.overflow = 'hidden';
+  const x = $(id + ' .modal-x'); if (x) x.focus();
+}
+function closeModal(id) {
+  $(id).hidden = true;
+  document.body.style.overflow = '';
+}
+
+function openProject(i) {
+  const p = SITE.projects[i];
+  $('#projBody').innerHTML =
+    '<div class="modal-cover" style="background:' + gradients[p.color] + '">' + esc(p.cat) + ' · ' + esc(p.year) + '</div>' +
+    '<h3 id="projModalTitle">' + esc(p.title) + '</h3>' +
+    '<p class="m-sub">' + esc(p.role) + ' · ' + esc(p.summary) + '</p>' +
+    '<h4>背景</h4><p>' + esc(p.background) + '</p>' +
+    '<h4>我做了什么</h4><ul>' + p.did.map(d => '<li>' + esc(d) + '</li>').join('') + '</ul>' +
+    '<h4>结果</h4><p>' + esc(p.result) + '</p>' +
+    '<div class="m-tags">' + p.stack.map(s => '<span>' + esc(s) + '</span>').join('') + '</div>';
+  openModal('#projModal');
+}
+
+let photoIndex = 0;
+function openPhoto(i) {
+  photoIndex = i;
+  const p = SITE.photos[i];
+  const stage = $('#photoStage');
+  stage.innerHTML = '<div class="stage-empty">这里还缺一张照片<br>把图片命名为 <b>' + esc(p.src) +
+    '</b> 放进来即可<br>（页面下方的照片墙会自动换成你的图）</div>';
+  const img = document.createElement('img');
+  img.alt = p.caption;
+  img.addEventListener('load', () => {
+    if (img.naturalWidth > 0) { stage.innerHTML = ''; stage.appendChild(img); }
+  });
+  img.src = p.src;
+  $('#photoCaption').textContent = (i + 1) + ' / ' + SITE.photos.length + ' · ' + p.caption;
+  openModal('#photoModal');
+}
+
+function init() {
+  render();
+
+  // 深浅色（本地打开时个别浏览器会禁用存储，加个保护）
+  let savedTheme = null;
+  try { savedTheme = localStorage.getItem('theme'); } catch (e) {}
+  if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+  const syncThemeBtn = () => $('#themeBtn').textContent = document.documentElement.dataset.theme === 'dark' ? '☀️' : '🌙';
+  syncThemeBtn();
+  $('#themeBtn').addEventListener('click', () => {
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem('theme', next); } catch (e) {}
+    syncThemeBtn();
+  });
+
+  // 移动端菜单
+  $('#menuBtn').addEventListener('click', () => $('#navLinks').classList.toggle('open'));
+  $$('#navLinks a').forEach(a => a.addEventListener('click', () => $('#navLinks').classList.remove('open')));
+
+  // 本地提示条
+  if (location.protocol === 'file:' || ['localhost', '127.0.0.1'].includes(location.hostname)) {
+    $('#localTip').hidden = false;
+    $('#tipClose').addEventListener('click', () => $('#localTip').hidden = true);
+  }
+
+  // 导航高亮
+  if ('IntersectionObserver' in window) {
+    const navIo = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (!e.isIntersecting) return;
+        $$('#navLinks a').forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+      });
+    }, { rootMargin: '-30% 0px -60% 0px' });
+    $$('main section[id]').forEach(s => navIo.observe(s));
+  }
+
+  // 筛选与技能联动
+  $('#filterBar').addEventListener('click', (e) => {
+    const b = e.target.closest('.filter'); if (!b) return;
+    renderProjects(b.dataset.cat);
+  });
+  $('#aboutText').addEventListener('click', (e) => {
+    const b = e.target.closest('.skill'); if (!b) return;
+    const skill = b.dataset.skill;
+    const hit = SITE.projects.filter(p => p.tags.includes(skill)).length;
+    renderProjects('全部', skill);
+    toast(hit ? '找到 ' + hit + ' 个用到「' + skill + '」的项目' : '「' + skill + '」暂时没有对应项目，已显示全部');
+    if (!hit) renderProjects('全部');
+    $('#projects').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  // 项目详情
+  $('#projGrid').addEventListener('click', (e) => {
+    const c = e.target.closest('[data-project]'); if (c) openProject(+c.dataset.project);
+  });
+  $('#projGrid').addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const c = e.target.closest('[data-project]');
+    if (c) { e.preventDefault(); openProject(+c.dataset.project); }
+  });
+
+  // 照片灯箱
+  $('#photoGrid').addEventListener('click', (e) => {
+    const f = e.target.closest('.photo'); if (f) openPhoto(+f.dataset.index);
+  });
+  $('#photoPrev').addEventListener('click', () => openPhoto((photoIndex - 1 + SITE.photos.length) % SITE.photos.length));
+  $('#photoNext').addEventListener('click', () => openPhoto((photoIndex + 1) % SITE.photos.length));
+
+  // 弹窗关闭
+  $$('.modal').forEach(m => m.addEventListener('click', (e) => {
+    if (e.target.closest('[data-close]')) closeModal('#' + m.id);
+  }));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') $$('.modal:not([hidden])').forEach(m => closeModal('#' + m.id));
+    if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !$('#photoModal').hidden) {
+      e.key === 'ArrowLeft' ? $('#photoPrev').click() : $('#photoNext').click();
+    }
+  });
+
+  // 复制 / 打印 / 回顶
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-copy]');
+    if (b) copyText(b.dataset.copy, b.dataset.label);
+  });
+  $('#printBtn').addEventListener('click', () => window.print());
+  $('#toTop').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  window.addEventListener('scroll', () => $('#toTop').classList.toggle('show', window.scrollY > 500), { passive: true });
+
+  initReveal();
+  // 保险：万一渐显观察器没触发，3 秒后也让全部内容显示，绝不留下空白页
+  setTimeout(() => $$('.reveal').forEach(e => e.classList.add('in')), 3000);
+}
+init();
+</script>
+</body>
+</html>
